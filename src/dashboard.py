@@ -178,6 +178,46 @@ def _applyTireStatusColor(status):
     #shouldnt happen
     return WHITE
 
+timesAtPercent = {} #field to record percentwise time for later diff.
+def updateTimesAtPercent(packet):
+    global timesAtPercent
+    percent = str(packet["stage_progress"])
+    
+    if percent not in timesAtPercent:
+        timesAtPercent[percent] = packet["stage_current_time"]
+
+def getStageProgressByTimeComparison(packet, pb):
+    global timesAtPercent
+    percent = str(packet["stage_progress"])
+
+    comparisonCar = ""
+    comparisonClass = ""
+    comparisonOverall = ""
+
+    if percent in timesAtPercent:
+        currentRunTimeAtPercent = float(timesAtPercent[percent])
+
+        pbPercentCar = pb["pbTimesAtPercentCar"]
+        if percent in pbPercentCar:
+            comparisonCar = currentRunTimeAtPercent - float(pbPercentCar[percent])
+
+        pbPercentClass = pb["pbTimesAtPercentClass"]
+        if percent in pbPercentClass:
+            comparisonClass = currentRunTimeAtPercent - float(pbPercentClass[percent])
+
+        pbPercentOverall = pb["pbTimesAtPercentOverall"]
+        if percent in pbPercentOverall:
+            comparisonOverall = currentRunTimeAtPercent - float(pbPercentOverall[percent])
+
+        if comparisonCar != "":
+            comparisonCar = RED + str(round(comparisonCar,2)) + WHITE if comparisonCar > 0 else GREEN + str(round(comparisonCar,2)) + WHITE
+        if comparisonClass != "":
+            comparisonClass = RED + str(round(comparisonClass,2)) + WHITE if comparisonClass > 0 else GREEN + str(round(comparisonClass,2)) + WHITE
+        if comparisonOverall != "":
+            comparisonOverall = RED + str(round(comparisonOverall,2)) + WHITE if comparisonOverall > 0 else GREEN + str(round(comparisonOverall,2)) + WHITE
+
+    return comparisonCar, comparisonClass, comparisonOverall
+
 
 def _pickCharToDraw(dp, oldDp):
     chars = {
@@ -384,6 +424,9 @@ def _visAccel(fw, sw, resetMaxG):
 distanceAtFinish = 0
 def visualizePacket(packet, fancy, menustr=None):
     global distanceAtFinish
+    global timesAtPercent
+
+    updateTimesAtPercent(packet)
 
     printstring = ""
 
@@ -508,6 +551,9 @@ def visualizePacket(packet, fancy, menustr=None):
     else:
         printstring = printstring + "PB Car: " + pbCar + " | Class: " + pbClass + " | Overall (" + overallClass + "): " + pbOverall + "\n"
 
+    comparisonCar, comparisonClass, comparisonOverall = getStageProgressByTimeComparison(packet, pb)
+    printstring = printstring + "Progress: " + str(packet["stage_progress"]) + " | Diff Car: " + comparisonCar + " | Class: " + comparisonClass + " | Overall (" + overallClass + "): " + comparisonOverall + "\n"
+
     printstring = printstring + "\n"
 
     if "vehicle_throttle" in packet:
@@ -527,6 +573,7 @@ def visualizePacket(packet, fancy, menustr=None):
         #reset at stage starts
         if packet["stage_current_distance"] == 0:
             distanceAtFinish = 0
+            timesAtPercent = {}
 
         distance = str(util.mToKm(packet["stage_current_distance"])) + "/" + str(util.mToKm(packet["stage_length"])) + " km\t"
         if pbDistance != "":

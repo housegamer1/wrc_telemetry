@@ -331,7 +331,9 @@ def updatePBTable(packet):
         packetkey = str(location) + "_" + str(route) + "_" + str(manufacturer) + "_" + str(vehicle) + "_" + str(carclass)
         splits = "" if packet["splits"] == [] else packet["splits"]
         distance = dashboard.distanceAtFinish
-        packetRow = [location, locationName, route, routeName, manufacturer, manufacturerName, vehicle, vehicleName, carclass, carclassName, time, timeReadable, penalty, gamemodeName, str(datetime.datetime.now()), splits, distance]
+        timesAtPercent = str(dashboard.timesAtPercent)
+
+        packetRow = [location, locationName, route, routeName, manufacturer, manufacturerName, vehicle, vehicleName, carclass, carclassName, time, timeReadable, penalty, gamemodeName, str(datetime.datetime.now()), splits, distance, timesAtPercent]
 
         #only add when finished, not when dnf.
         if util.resolveId(status, "stage_result_status") == "finished" and shakedown == False and gamemodeName != "test_drive" and gamemodeName != "rally_school":
@@ -406,6 +408,9 @@ def getPB(packet):
     splitsOverall = []
 
     pbDistance = ""
+    pbTimesAtPercentCar = {}
+    pbTimesAtPercentClass = {}
+    pbTimesAtPercentOverall = {}
     
     table = "TimesDatabase.csv"
 
@@ -442,26 +447,23 @@ def getPB(packet):
                 pbCarRaw = loggedTime
                 splitsCar = getSplits(row)
                 pbDistance = row[16] if len(row)>16 else ""
+                pbTimesAtPercentCar = _evalStringdict(row[17]) if len(row)>17 else ""
 
             if packetkeyClass == rowkeyClass:
                 rowTime = float(row[10])
-                if pbClass == "":
+                if pbClass == "" or (rowTime < pbClass):
                     pbClass = rowTime
                     splitsClass = getSplits(row)
-                elif rowTime < pbClass:
-                    pbClass = rowTime
-                    splitsClass = getSplits(row)
+                    pbTimesAtPercentClass = _evalStringdict(row[17]) if len(row)>17 else ""
 
             if packetkeyOverall == rowkeyOverall:
                 rowTime = float(row[10])
-                if pbOverall == "":
+                if pbOverall == "" or (rowTime < pbOverall):
                     pbOverall = rowTime
                     splitsOverall = getSplits(row)
                     overallPbClass = row[9]
-                elif rowTime < pbOverall:
-                    pbOverall = rowTime
-                    splitsOverall = getSplits(row)
-                    overallPbClass = row[9]
+                    pbTimesAtPercentClass = _evalStringdict(row[17]) if len(row)>17 else ""
+
 
         if pbClass != "":
                 pbClassRaw = pbClass
@@ -471,4 +473,10 @@ def getPB(packet):
                 pbOverallRaw = pbOverall
                 pbOverall = util.pretty_print_time(pbOverall)
 
-    return {"pbCar":pbCar, "pbClass":pbClass, "pbOverall":pbOverall, "pbCarRaw":pbCarRaw, "pbClassRaw":pbClassRaw, "pbOverallRaw":pbOverallRaw, "overallClass":overallPbClass, "splitsCar":splitsCar, "splitsClass":splitsClass, "splitsOverall":splitsOverall, "pbDistance":pbDistance}
+    return {"pbCar":pbCar, "pbClass":pbClass, "pbOverall":pbOverall, "pbCarRaw":pbCarRaw, "pbClassRaw":pbClassRaw, "pbOverallRaw":pbOverallRaw, "overallClass":overallPbClass, "splitsCar":splitsCar, "splitsClass":splitsClass, "splitsOverall":splitsOverall, "pbDistance":pbDistance, "pbTimesAtPercentCar": pbTimesAtPercentCar, "pbTimesAtPercentClass": pbTimesAtPercentClass, "pbTimesAtPercentOverall": pbTimesAtPercentOverall}
+
+
+def _evalStringdict(str):
+    if str != "" and str.startswith("{") and str.endswith("}"):
+        return eval(str)
+    return ""
