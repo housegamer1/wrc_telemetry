@@ -462,7 +462,7 @@ def getPB(packet):
                     pbOverall = rowTime
                     splitsOverall = getSplits(row)
                     overallPbClass = row[9]
-                    pbTimesAtPercentClass = _evalStringdict(row[17]) if len(row)>17 else ""
+                    pbTimesAtPercentOverall = _evalStringdict(row[17]) if len(row)>17 else ""
 
 
         if pbClass != "":
