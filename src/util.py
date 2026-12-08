@@ -210,9 +210,9 @@ def pretty_print_time(seconds):
     if seconds >= 3600:
         playerTimeString = playerTimeAsDelta + " hours"
     elif seconds >= 60:
-        playerTimeString = playerTimeAsDelta + " minutes"
+        playerTimeString = playerTimeAsDelta + " min"
     else:
-        playerTimeString = playerTimeAsDelta + " seconds"
+        playerTimeString = playerTimeAsDelta + " sec"
 
     return playerTimeString
 

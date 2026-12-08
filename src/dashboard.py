@@ -210,11 +210,11 @@ def getStageProgressByTimeComparison(packet, pb):
             comparisonOverall = currentRunTimeAtPercent - float(pbPercentOverall[percent])
 
         if comparisonCar != "":
-            comparisonCar = RED + str(round(comparisonCar,2)) + WHITE if comparisonCar > 0 else GREEN + str(round(comparisonCar,2)) + WHITE
+            comparisonCar = RED + str(round(comparisonCar,3)) + WHITE if comparisonCar > 0 else GREEN + str(round(comparisonCar,3)) + WHITE
         if comparisonClass != "":
-            comparisonClass = RED + str(round(comparisonClass,2)) + WHITE if comparisonClass > 0 else GREEN + str(round(comparisonClass,2)) + WHITE
+            comparisonClass = RED + str(round(comparisonClass,3)) + WHITE if comparisonClass > 0 else GREEN + str(round(comparisonClass,3)) + WHITE
         if comparisonOverall != "":
-            comparisonOverall = RED + str(round(comparisonOverall,2)) + WHITE if comparisonOverall > 0 else GREEN + str(round(comparisonOverall,2)) + WHITE
+            comparisonOverall = RED + str(round(comparisonOverall,3)) + WHITE if comparisonOverall > 0 else GREEN + str(round(comparisonOverall,3)) + WHITE
 
     return comparisonCar, comparisonClass, comparisonOverall
 
@@ -465,6 +465,14 @@ def visualizePacket(packet, fancy, menustr=None):
     pbsplitsOverall = util.parse_stringarray_of_floats(pb["splitsOverall"])
     overallClass = util.shortenClass(pb["overallClass"])
 
+    comparisonCar, comparisonClass, comparisonOverall = getStageProgressByTimeComparison(packet, pb)
+    if comparisonCar != "":
+        comparisonCar = " (" + comparisonCar + ")"
+    if comparisonClass != "":
+        comparisonClass = " (" + comparisonClass + ")"
+    if comparisonOverall != "":
+        comparisonOverall = " (" + comparisonOverall + ")"
+
     splitsCurrent = packet["splits"]
     splitsUpdatedAt = packet["splits_updated_at"]
 
@@ -547,12 +555,9 @@ def visualizePacket(packet, fancy, menustr=None):
         else:
             printOverall = colorOverall + str(diffOverall) + WHITE
 
-        printstring = printstring + "PB Car: " + printCar + " | Class: " + printClass + " | Overall (" + overallClass + "): " + printOverall + "\n"
+        printstring = printstring + "PB Car: " + printCar + comparisonCar + " | Class: " + printClass + comparisonClass + " | Overall (" + overallClass + "): " + printOverall + comparisonOverall + "\n"
     else:
-        printstring = printstring + "PB Car: " + pbCar + " | Class: " + pbClass + " | Overall (" + overallClass + "): " + pbOverall + "\n"
-
-    comparisonCar, comparisonClass, comparisonOverall = getStageProgressByTimeComparison(packet, pb)
-    printstring = printstring + "Progress: " + str(packet["stage_progress"]) + " | Diff Car: " + comparisonCar + " | Class: " + comparisonClass + " | Overall (" + overallClass + "): " + comparisonOverall + "\n"
+        printstring = printstring + "PB Car: " + pbCar + comparisonCar + " | Class: " + pbClass + comparisonClass + " | Overall (" + overallClass + "): " + pbOverall + comparisonOverall + "\n"
 
     printstring = printstring + "\n"
 
