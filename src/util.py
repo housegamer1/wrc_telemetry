@@ -234,3 +234,14 @@ def get_pbPercentPrecision(dataset):
     for entry in dataset:
         digits.append(len(entry.split(".")[1]) if "." in entry else 0)
     return max(digits)
+
+def addTrailingDigit(string, character="0", target=2):
+    #for string representation of float values.
+    #to ensure same width print impact
+    returnstring = string
+    if "." in string:
+        for i in range(target):
+            split = returnstring.split(".")
+            if len(split[1]) < target:
+                returnstring = returnstring + character
+    return returnstring

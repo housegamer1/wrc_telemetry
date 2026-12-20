@@ -259,11 +259,14 @@ def getStageProgressByTimeComparison(packet, pb):
         comparisonCar, comparisonClass, comparisonOverall = getStageProgressByTimeComparison_Compatibility(comparisonCar, comparisonClass, comparisonOverall, pb, packet)
 
     if comparisonCar != "":
-        comparisonCar = RED + str(round(comparisonCar,3)) + WHITE if comparisonCar > 0 else GREEN + str(round(comparisonCar,3)) + WHITE
+        value = util.addTrailingDigit(str(round(comparisonCar,3)))
+        comparisonCar = RED + value + WHITE if comparisonCar > 0 else GREEN + value + WHITE
     if comparisonClass != "":
-        comparisonClass = RED + str(round(comparisonClass,3)) + WHITE if comparisonClass > 0 else GREEN + str(round(comparisonClass,3)) + WHITE
+        value = util.addTrailingDigit(str(round(comparisonClass,3)))
+        comparisonClass = RED + value + WHITE if comparisonClass > 0 else GREEN + value + WHITE
     if comparisonOverall != "":
-        comparisonOverall = RED + str(round(comparisonOverall,3)) + WHITE if comparisonOverall > 0 else GREEN + str(round(comparisonOverall,3)) + WHITE
+        value = util.addTrailingDigit(str(round(comparisonOverall,3)))
+        comparisonOverall = RED + value + WHITE if comparisonOverall > 0 else GREEN + value + WHITE
 
     return comparisonCar, comparisonClass, comparisonOverall
 
