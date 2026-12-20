@@ -179,12 +179,54 @@ def _applyTireStatusColor(status):
     return WHITE
 
 timesAtPercent = {} #field to record percentwise time for later diff.
+timesAtPercent_Compatibility = {} # <- two digit precision
 def updateTimesAtPercent(packet):
     global timesAtPercent
+    global timesAtPercent_Compatibility
     percent = str(packet["stage_progress"])
+    percent_Compatibility = str(packet["stage_progress_compatibility"])
+
+    currenttime = packet["stage_current_time"]
     
     if percent not in timesAtPercent:
-        timesAtPercent[percent] = packet["stage_current_time"]
+        timesAtPercent[percent] = currenttime
+    if percent_Compatibility not in timesAtPercent_Compatibility:
+        timesAtPercent_Compatibility[percent_Compatibility] = currenttime
+
+
+def getStageProgressByTimeComparison_Compatibility(comparisonCar, comparisonClass, comparisonOverall, pb, packet):
+    #backward compatibility: if the existing data from the database has two digit precision for the recorded times,
+    #adjust our own value to correctly match the key in the key:value pairing.
+    #two digit precision was not satisfying so it was increased to 3.
+
+    #since the old data was recorded with round(stage_progress, 2) 0.051 would already be 0.1, greatly mismatching
+    #the time at which comparisons are calculated. while rounding it again here could be an option, i dont want to risk
+    #rounding up to a time or percentage that we have not reached on stage yet, causing the program to crash.
+    #instead i keep stage_progress_compatibility as well as timesAtPercent_compatibility just for display purposes.
+
+    global timesAtPercent_Compatibility
+    percent_compatibility = str(packet["stage_progress_compatibility"])
+
+    if percent_compatibility in timesAtPercent_Compatibility:
+    
+        currentRunTimeAtPercent_compatibility = float(timesAtPercent_Compatibility[percent_compatibility])
+
+        if comparisonCar == "":
+            pbPercentCar = pb["pbTimesAtPercentCar"]
+            if percent_compatibility in pbPercentCar:
+                comparisonCar = currentRunTimeAtPercent_compatibility - float(pbPercentCar[percent_compatibility])
+
+        if comparisonClass == "":
+            pbPercentClass = pb["pbTimesAtPercentClass"]
+            if percent_compatibility in pbPercentClass:
+                comparisonClass = currentRunTimeAtPercent_compatibility - float(pbPercentClass[percent_compatibility])
+
+        if comparisonOverall == "":
+            pbPercentOverall = pb["pbTimesAtPercentOverall"]
+            if percent_compatibility in pbPercentOverall:
+                comparisonOverall = currentRunTimeAtPercent_compatibility - float(pbPercentOverall[percent_compatibility])
+
+    return comparisonCar, comparisonClass, comparisonOverall
 
 def getStageProgressByTimeComparison(packet, pb):
     global timesAtPercent
@@ -194,27 +236,34 @@ def getStageProgressByTimeComparison(packet, pb):
     comparisonClass = ""
     comparisonOverall = ""
 
-    if percent in timesAtPercent:
+    pbPercentCar = pb["pbTimesAtPercentCar"]
+    carPrecision = util.get_pbPercentPrecision(pbPercentCar)
+    pbPercentClass = pb["pbTimesAtPercentClass"]
+    classPrecision = util.get_pbPercentPrecision(pbPercentClass)
+    pbPercentOverall = pb["pbTimesAtPercentOverall"]
+    overallPrecision = util.get_pbPercentPrecision(pbPercentOverall)
+
+    if percent in timesAtPercent: #check if the current stage position already has been recorded in the active run tracking.
         currentRunTimeAtPercent = float(timesAtPercent[percent])
 
-        pbPercentCar = pb["pbTimesAtPercentCar"]
-        if percent in pbPercentCar:
+        if carPrecision == 3 and percent in pbPercentCar:
             comparisonCar = currentRunTimeAtPercent - float(pbPercentCar[percent])
 
-        pbPercentClass = pb["pbTimesAtPercentClass"]
-        if percent in pbPercentClass:
+        if classPrecision == 3 and percent in pbPercentClass:
             comparisonClass = currentRunTimeAtPercent - float(pbPercentClass[percent])
 
-        pbPercentOverall = pb["pbTimesAtPercentOverall"]
-        if percent in pbPercentOverall:
+        if overallPrecision == 3 and percent in pbPercentOverall:
             comparisonOverall = currentRunTimeAtPercent - float(pbPercentOverall[percent])
 
-        if comparisonCar != "":
-            comparisonCar = RED + str(round(comparisonCar,3)) + WHITE if comparisonCar > 0 else GREEN + str(round(comparisonCar,3)) + WHITE
-        if comparisonClass != "":
-            comparisonClass = RED + str(round(comparisonClass,3)) + WHITE if comparisonClass > 0 else GREEN + str(round(comparisonClass,3)) + WHITE
-        if comparisonOverall != "":
-            comparisonOverall = RED + str(round(comparisonOverall,3)) + WHITE if comparisonOverall > 0 else GREEN + str(round(comparisonOverall,3)) + WHITE
+    if comparisonCar == "" or comparisonClass == "" or comparisonOverall == "":
+        comparisonCar, comparisonClass, comparisonOverall = getStageProgressByTimeComparison_Compatibility(comparisonCar, comparisonClass, comparisonOverall, pb, packet)
+
+    if comparisonCar != "":
+        comparisonCar = RED + str(round(comparisonCar,3)) + WHITE if comparisonCar > 0 else GREEN + str(round(comparisonCar,3)) + WHITE
+    if comparisonClass != "":
+        comparisonClass = RED + str(round(comparisonClass,3)) + WHITE if comparisonClass > 0 else GREEN + str(round(comparisonClass,3)) + WHITE
+    if comparisonOverall != "":
+        comparisonOverall = RED + str(round(comparisonOverall,3)) + WHITE if comparisonOverall > 0 else GREEN + str(round(comparisonOverall,3)) + WHITE
 
     return comparisonCar, comparisonClass, comparisonOverall
 
@@ -425,6 +474,7 @@ distanceAtFinish = 0
 def visualizePacket(packet, fancy, menustr=None):
     global distanceAtFinish
     global timesAtPercent
+    global timesAtPercent_Compatibility
 
     updateTimesAtPercent(packet)
 
@@ -559,6 +609,7 @@ def visualizePacket(packet, fancy, menustr=None):
     else:
         printstring = printstring + "PB Car: " + pbCar + comparisonCar + " | Class: " + pbClass + comparisonClass + " | Overall (" + overallClass + "): " + pbOverall + comparisonOverall + "\n"
 
+    #printstring = printstring + "percent: " + str(packet["stage_progress"]) + " | compatibility: " + str(packet["stage_progress_compatibility"]) + " | precision of overall dataset: " + str(util.get_pbPercentPrecision(pb["pbTimesAtPercentOverall"])) + "\n"
     printstring = printstring + "\n"
 
     if "vehicle_throttle" in packet:
@@ -576,9 +627,11 @@ def visualizePacket(packet, fancy, menustr=None):
     if "stage_current_distance" in packet and "stage_length" in packet:
 
         #reset at stage starts
+        #this is also why the timesAt progress keeps overwriting the 0.0 value until we reach 0.001 but idk thats fine.
         if packet["stage_current_distance"] == 0:
             distanceAtFinish = 0
             timesAtPercent = {}
+            timesAtPercent_Compatibility = {}
 
         distance = str(util.mToKm(packet["stage_current_distance"])) + "/" + str(util.mToKm(packet["stage_length"])) + " km\t"
         if pbDistance != "":

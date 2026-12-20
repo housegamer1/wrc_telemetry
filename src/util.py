@@ -228,3 +228,9 @@ def parse_stringarray_of_floats(floatarray_in_stringform):
             floatarray.append(float(entry))
 
     return floatarray
+
+def get_pbPercentPrecision(dataset):
+    digits = [0] #default value in case the dataset (pb) is empty (no pb in records)
+    for entry in dataset:
+        digits.append(len(entry.split(".")[1]) if "." in entry else 0)
+    return max(digits)

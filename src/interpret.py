@@ -361,7 +361,8 @@ def interpretCustom1(bytesAsNumerical, modifiedCustom1):
             #packet["vehicle_tyre_state_fr"] = "1.8.0 Buggy" #for now, just so we get the visuals in the dashboard
 
             #stage_progress                 4 Bytes float32: in % 0-1
-            packet["stage_progress"] = util.resolveFloatValue(bytesAsNumerical[258:262])
+            packet["stage_progress"] = util.resolveFloatValue(bytesAsNumerical[258:262], round=3)
+            packet["stage_progress_compatibility"] = util.resolveFloatValue(bytesAsNumerical[258:262])
 
             #stage_result_time              4 Bytes float32: in s
             packet["stage_result_time"] = util.resolveFloatValue(bytesAsNumerical[262:266])
