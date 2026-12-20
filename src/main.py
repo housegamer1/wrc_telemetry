@@ -5,6 +5,8 @@ import argparse
 import inout
 import util
 import suspension
+import traceback
+import datetime
 
 def connectToServer(args):
 
@@ -80,8 +82,14 @@ def main():
     parser.add_argument("-g", "--isgitbash", help="uses clear to clear screen to avoid flicker", default=False,required=False, action="store_true")
     args = parser.parse_args()
 
-    print("Args: " + str(args))
-    connectToServer(args)
+    #print("Args: " + str(args))
+    try:
+        connectToServer(args)
+    except Exception:
+        with open("error.log", "a+") as errorlog:
+            errorlog.write("Caught " + str(datetime.datetime.now()) + "\n" + traceback.format_exc() + "\n-------------------------------------\n\n")
+            print(traceback.format_exc())
+            exit(1)
 
 if __name__ == "__main__":
     main()
