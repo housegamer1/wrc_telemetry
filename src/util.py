@@ -229,11 +229,19 @@ def parse_stringarray_of_floats(floatarray_in_stringform):
 
     return floatarray
 
+pbPercentPrecisionCache = {}
 def get_pbPercentPrecision(dataset):
+    global pbPercentPrecisionCache
+    if dataset in pbPercentPrecisionCache:
+        return pbPercentPrecisionCache[dataset]
+
     digits = [0] #default value in case the dataset (pb) is empty (no pb in records)
     for entry in dataset:
         digits.append(len(entry.split(".")[1]) if "." in entry else 0)
-    return max(digits)
+
+    maxdigits = max(digits)
+    pbPercentPrecisionCache[dataset] = maxdigits
+    return maxdigits
 
 def addTrailingDigit(string, character="0", target=2):
     #for string representation of float values.
