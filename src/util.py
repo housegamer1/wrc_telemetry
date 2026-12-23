@@ -231,6 +231,10 @@ def parse_stringarray_of_floats(floatarray_in_stringform):
 
 pbPercentPrecisionCache = {}
 def get_pbPercentPrecision(dataset):
+
+    if dataset == None or dataset == {}:
+        return 0
+
     global pbPercentPrecisionCache
     if dataset in pbPercentPrecisionCache:
         return pbPercentPrecisionCache[dataset]
