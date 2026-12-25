@@ -2,7 +2,7 @@ import struct
 import json
 import os
 import datetime
-import time
+import typing
 
 def _resolveFloat(asBytes, precision=2):
     return round(struct.unpack("f", asBytes)[0], precision)
@@ -232,7 +232,7 @@ def parse_stringarray_of_floats(floatarray_in_stringform):
 pbPercentPrecisionCache = {}
 def get_pbPercentPrecision(dataset):
 
-    if dataset == None or dataset == {}:
+    if dataset == None or dataset == {} or (not isinstance(dataset, typing.Hashable)):
         return 0
 
     global pbPercentPrecisionCache
